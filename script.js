@@ -117,23 +117,42 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Form submission (Basic handling)
+    // Form submission (AJAX handling for Formsubmit)
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const btn = contactForm.querySelector('.btn-submit');
             const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<span>Sending...</span>';
 
-            btn.innerHTML = '<span>Message Sent!</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-            btn.style.background = '#28a745';
+            const formData = new FormData(contactForm);
 
-            contactForm.reset();
-
-            setTimeout(() => {
-                btn.innerHTML = originalText;
-                btn.style.background = '';
-            }, 3000);
+            fetch(contactForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    btn.innerHTML = '<span>Message Sent!</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    btn.style.background = '#28a745';
+                    contactForm.reset();
+                } else {
+                    btn.innerHTML = '<span>Error! Try Again</span>';
+                    btn.style.background = '#dc3545';
+                }
+            }).catch(error => {
+                btn.innerHTML = '<span>Error! Try Again</span>';
+                btn.style.background = '#dc3545';
+            }).finally(() => {
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                }, 3000);
+            });
         });
     }
 
